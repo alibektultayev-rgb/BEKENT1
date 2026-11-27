@@ -1,0 +1,19 @@
+{
+  "name": "mediassist-ai",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "install:all": "npm install --prefix mediassist-backend && npm install --prefix mediassist-frontend",
+    "dev": "concurrently -k -n api,web -c green,blue \"npm --prefix mediassist-backend run dev\" \"npm --prefix mediassist-frontend run dev\"",
+    "dev:api": "npm --prefix mediassist-backend run dev",
+    "dev:web": "npm --prefix mediassist-frontend run dev",
+    "build": "npm --prefix mediassist-frontend run build",
+    "test": "npm --prefix mediassist-backend test"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "dependencies": {
+    "mediassist-ai": "file:"
+  }
+}

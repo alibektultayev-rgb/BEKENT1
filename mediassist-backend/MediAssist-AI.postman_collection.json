@@ -1,0 +1,1041 @@
+{
+  "info": {
+    "name": "MediAssist AI",
+    "_postman_id": "mediassist-ai-collection-v1",
+    "description": "Postman collection for MediAssist AI backend API. Includes authentication, AI agent, medical documents, health profile, appointments, reminders, and health reports.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000", "type": "string" },
+    { "key": "token", "value": "", "type": "string" },
+    { "key": "conversationId", "value": "", "type": "string" },
+    { "key": "documentId", "value": "", "type": "string" },
+    { "key": "appointmentId", "value": "", "type": "string" },
+    { "key": "reminderId", "value": "", "type": "string" },
+    { "key": "reportId", "value": "", "type": "string" },
+    { "key": "historyId", "value": "", "type": "string" },
+    { "key": "healthRecordId", "value": "", "type": "string" },
+    { "key": "allergyId", "value": "", "type": "string" },
+    { "key": "medicationId", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "🔐 Authentication",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"SecurePass123\",\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\",\n  \"date_of_birth\": \"1990-05-15\",\n  \"phone\": \"+1234567890\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            },
+            "description": "Register a new user account."
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const response = pm.response.json();",
+                  "  pm.environment.set(\"token\", response.data.token);",
+                  "  pm.environment.set(\"userId\", response.data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"SecurePass123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Login and receive a JWT token. The token is automatically saved to the environment."
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "me"]
+            },
+            "description": "Retrieve the authenticated user's profile."
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "logout"]
+            },
+            "description": "Logout the authenticated user and invalidate the token."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🤖 AI Agent",
+      "item": [
+        {
+          "name": "Chat - General Health Question",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const response = pm.response.json();",
+                  "  pm.environment.set(\"conversationId\", response.data.conversation_id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"What is hypertension and what are its common symptoms?\",\n  \"memory_enabled\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/chat",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ai", "chat"]
+            },
+            "description": "Send a general health question to the AI agent. The conversation ID is saved automatically."
+          },
+          "response": []
+        },
+        {
+          "name": "Chat - Analyze My Health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const response = pm.response.json();",
+                  "  pm.environment.set(\"conversationId\", response.data.conversation_id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Based on my health profile, what should I discuss with my doctor?\",\n  \"conversation_id\": \"{{conversationId}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/chat",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ai", "chat"]
+            },
+            "description": "Ask the AI to analyze your health profile and suggest topics to discuss with your doctor."
+          },
+          "response": []
+        },
+        {
+          "name": "Chat - Appointment Prep",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const response = pm.response.json();",
+                  "  pm.environment.set(\"conversationId\", response.data.conversation_id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Help me prepare questions for my upcoming cardiology appointment\",\n  \"conversation_id\": \"{{conversationId}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/chat",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ai", "chat"]
+            },
+            "description": "Ask the AI to help prepare questions for an upcoming appointment."
+          },
+          "response": []
+        },
+        {
+          "name": "Chat - Create Reminder",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const response = pm.response.json();",
+                  "  pm.environment.set(\"conversationId\", response.data.conversation_id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Please create a reminder for me to take my blood pressure medication at 8 AM tomorrow\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/chat",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ai", "chat"]
+            },
+            "description": "Ask the AI agent to create a medication reminder via natural language."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Conversations",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/conversations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ai", "conversations"]
+            },
+            "description": "Retrieve all AI conversations for the authenticated user."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Conversation Messages",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/conversations/{{conversationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ai", "conversations", "{{conversationId}}"]
+            },
+            "description": "Retrieve all messages for a specific conversation."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Conversation",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/conversations/{{conversationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ai", "conversations", "{{conversationId}}"]
+            },
+            "description": "Delete a specific conversation and all its messages."
+          },
+          "response": []
+        },
+        {
+          "name": "Clear Memory",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/conversations/{{conversationId}}/clear-memory",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ai", "conversations", "{{conversationId}}", "clear-memory"]
+            },
+            "description": "Clear the AI memory for a specific conversation."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📄 Medical Documents",
+      "item": [
+        {
+          "name": "Upload Document",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "document", "type": "file", "src": "", "description": "Select a document file to upload (PDF, image, etc.)" },
+                { "key": "document_type", "value": "lab_result", "type": "text" },
+                { "key": "description", "value": "Blood test results from January 2027", "type": "text" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/documents/upload",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "documents", "upload"]
+            },
+            "description": "Upload a medical document. Use form-data with the document file, document_type, and description."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Documents",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/documents",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "documents"]
+            },
+            "description": "Retrieve all medical documents for the authenticated user."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Documents (Filtered)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/documents?type=lab_result&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "documents"],
+              "query": [
+                { "key": "type", "value": "lab_result" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            },
+            "description": "Retrieve documents filtered by type with pagination."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Document by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/documents/{{documentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "documents", "{{documentId}}"]
+            },
+            "description": "Retrieve a specific document by its ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Document Analysis",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/documents/{{documentId}}/analysis",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "documents", "{{documentId}}", "analysis"]
+            },
+            "description": "Retrieve the AI analysis results for a specific document."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Document",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/documents/{{documentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "documents", "{{documentId}}"]
+            },
+            "description": "Delete a specific medical document."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🏥 Health Profile",
+      "item": [
+        {
+          "name": "Get Health Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/health/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health", "profile"]
+            },
+            "description": "Retrieve the authenticated user's full health profile."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Health Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"blood_type\": \"O+\",\n  \"height_cm\": 180,\n  \"weight_kg\": 75,\n  \"emergency_contact_name\": \"Jane Doe\",\n  \"emergency_contact_phone\": \"+1234567890\",\n  \"primary_care_physician\": \"Dr. Smith\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/health/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health", "profile"]
+            },
+            "description": "Update the authenticated user's health profile information."
+          },
+          "response": []
+        },
+        {
+          "name": "Add Medical History",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"condition_name\": \"Type 2 Diabetes\",\n  \"diagnosed_date\": \"2020-01-15\",\n  \"status\": \"chronic\",\n  \"notes\": \"Managed with diet and medication\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/health/history",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health", "history"]
+            },
+            "description": "Add a new medical history entry for the authenticated user."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Medical History",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"condition_name\": \"Type 2 Diabetes\",\n  \"diagnosed_date\": \"2020-01-15\",\n  \"status\": \"managed\",\n  \"notes\": \"Controlled with Metformin and diet\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/health/history/{{historyId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health", "history", "{{historyId}}"]
+            },
+            "description": "Update an existing medical history entry."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Medical History",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/health/history/{{historyId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health", "history", "{{historyId}}"]
+            },
+            "description": "Delete a specific medical history entry."
+          },
+          "response": []
+        },
+        {
+          "name": "Add Allergy",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"allergen\": \"Penicillin\",\n  \"reaction\": \"Hives and swelling\",\n  \"severity\": \"moderate\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/health/allergies",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health", "allergies"]
+            },
+            "description": "Add a new allergy entry for the authenticated user."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Allergy",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"allergen\": \"Penicillin\",\n  \"reaction\": \"Severe hives, swelling, and difficulty breathing\",\n  \"severity\": \"severe\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/health/allergies/{{allergyId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health", "allergies", "{{allergyId}}"]
+            },
+            "description": "Update an existing allergy entry."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Allergy",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/health/allergies/{{allergyId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health", "allergies", "{{allergyId}}"]
+            },
+            "description": "Delete a specific allergy entry."
+          },
+          "response": []
+        },
+        {
+          "name": "Add Medication",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Metformin\",\n  \"dosage\": \"500mg\",\n  \"frequency\": \"twice daily\",\n  \"start_date\": \"2020-02-01\",\n  \"prescribing_doctor\": \"Dr. Johnson\",\n  \"is_active\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/health/medications",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health", "medications"]
+            },
+            "description": "Add a new medication entry for the authenticated user."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Medication",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Metformin\",\n  \"dosage\": \"1000mg\",\n  \"frequency\": \"once daily\",\n  \"is_active\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/health/medications/{{medicationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health", "medications", "{{medicationId}}"]
+            },
+            "description": "Update an existing medication entry."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Medication",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/health/medications/{{medicationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health", "medications", "{{medicationId}}"]
+            },
+            "description": "Delete a specific medication entry."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📅 Appointments",
+      "item": [
+        {
+          "name": "Get All Appointments",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "appointments"]
+            },
+            "description": "Retrieve all appointments for the authenticated user."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Upcoming Appointments",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments?upcoming=true&status=scheduled",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "appointments"],
+              "query": [
+                { "key": "upcoming", "value": "true" },
+                { "key": "status", "value": "scheduled" }
+              ]
+            },
+            "description": "Retrieve upcoming scheduled appointments."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Appointment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctor_name\": \"Dr. Sarah Johnson\",\n  \"specialty\": \"Cardiology\",\n  \"clinic_name\": \"Heart Care Center\",\n  \"appointment_date\": \"2027-01-15T10:00:00Z\",\n  \"duration_minutes\": 45,\n  \"notes\": \"Annual checkup\",\n  \"preparation_notes\": \"Bring previous ECG results\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "appointments"]
+            },
+            "description": "Create a new appointment entry."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Appointment",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"completed\",\n  \"notes\": \"Checkup went well, next appointment in 6 months\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/{{appointmentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "appointments", "{{appointmentId}}"]
+            },
+            "description": "Update an existing appointment's details or status."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Appointment",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/{{appointmentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "appointments", "{{appointmentId}}"]
+            },
+            "description": "Delete a specific appointment."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🔔 Reminders",
+      "item": [
+        {
+          "name": "Get All Reminders",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reminders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reminders"]
+            },
+            "description": "Retrieve all reminders for the authenticated user."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Active Medication Reminders",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reminders?type=medication&active=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reminders"],
+              "query": [
+                { "key": "type", "value": "medication" },
+                { "key": "active", "value": "true" }
+              ]
+            },
+            "description": "Retrieve active medication reminders only."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Medication Reminder",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"medication\",\n  \"title\": \"Take Metformin\",\n  \"description\": \"500mg with breakfast\",\n  \"remind_at\": \"2027-01-10T08:00:00Z\",\n  \"is_recurring\": true,\n  \"recurrence_pattern\": \"daily\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reminders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reminders"]
+            },
+            "description": "Create a recurring daily medication reminder."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Appointment Reminder",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"appointment\",\n  \"title\": \"Cardiology Appointment Tomorrow\",\n  \"remind_at\": \"2027-01-14T18:00:00Z\",\n  \"related_appointment_id\": \"{{appointmentId}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reminders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reminders"]
+            },
+            "description": "Create a one-time appointment reminder linked to an existing appointment."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Reminder",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_active\": false\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reminders/{{reminderId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reminders", "{{reminderId}}"]
+            },
+            "description": "Update an existing reminder (e.g., deactivate it)."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Reminder",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reminders/{{reminderId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reminders", "{{reminderId}}"]
+            },
+            "description": "Delete a specific reminder."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📊 Health Reports",
+      "item": [
+        {
+          "name": "Get All Reports",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reports"]
+            },
+            "description": "Retrieve all generated health reports for the authenticated user."
+          },
+          "response": []
+        },
+        {
+          "name": "Generate Comprehensive Report",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"report_type\": \"comprehensive\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reports",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reports"]
+            },
+            "description": "Generate a comprehensive health report covering all health data."
+          },
+          "response": []
+        },
+        {
+          "name": "Generate Medication Report",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"report_type\": \"medication\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reports",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reports"]
+            },
+            "description": "Generate a report focused on current and past medications."
+          },
+          "response": []
+        },
+        {
+          "name": "Generate Appointment History Report",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"report_type\": \"appointment_history\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reports",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reports"]
+            },
+            "description": "Generate a report summarizing all past and upcoming appointments."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Report by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/{{reportId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reports", "{{reportId}}"]
+            },
+            "description": "Retrieve a specific health report by its ID."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Frontend Integration API",
+      "item": [
+        {
+          "name": "Get User Profile",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Profile is returned', () => pm.response.to.have.status(200));", "pm.test('Profile contains database-backed data', () => pm.expect(pm.response.json().data.profile).to.be.an('object'));"] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": { "raw": "{{baseUrl}}/api/users/profile", "host": ["{{baseUrl}}"], "path": ["api", "users", "profile"] } },
+          "response": []
+        },
+        {
+          "name": "Update User Profile",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Profile updates successfully', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "body": { "mode": "raw", "raw": "{\n  \"blood_type\": \"O+\",\n  \"primary_care_physician\": \"Dr. Example\"\n}", "options": { "raw": { "language": "json" } } }, "url": { "raw": "{{baseUrl}}/api/users/profile", "host": ["{{baseUrl}}"], "path": ["api", "users", "profile"] } },
+          "response": []
+        },
+        {
+          "name": "List Health Records",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Health records are returned', () => pm.response.to.have.status(200));", "pm.expect(pm.response.json().data.items).to.be.an('array');"] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": { "raw": "{{baseUrl}}/api/health-records", "host": ["{{baseUrl}}"], "path": ["api", "health-records"] } },
+          "response": []
+        },
+        {
+          "name": "Create Health Record",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Health record is created', () => pm.response.to.have.status(201));", "const data = pm.response.json().data;", "pm.environment.set('healthRecordId', data.item.id);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "body": { "mode": "raw", "raw": "{\n  \"condition_name\": \"General health record\",\n  \"status\": \"active\",\n  \"notes\": \"Created from Postman\"\n}", "options": { "raw": { "language": "json" } } }, "url": { "raw": "{{baseUrl}}/api/health-records", "host": ["{{baseUrl}}"], "path": ["api", "health-records"] } },
+          "response": []
+        },
+        {
+          "name": "Update Health Record",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Health record is updated', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "body": { "mode": "raw", "raw": "{\n  \"notes\": \"Updated from Postman\"\n}", "options": { "raw": { "language": "json" } } }, "url": { "raw": "{{baseUrl}}/api/health-records/{{healthRecordId}}", "host": ["{{baseUrl}}"], "path": ["api", "health-records", "{{healthRecordId}}"] } },
+          "response": []
+        },
+        {
+          "name": "Delete Health Record",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Health record is deleted', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": { "raw": "{{baseUrl}}/api/health-records/{{healthRecordId}}", "host": ["{{baseUrl}}"], "path": ["api", "health-records", "{{healthRecordId}}"] } },
+          "response": []
+        },
+        {
+          "name": "Protected Route Without Token",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Missing JWT returns 401', () => pm.response.to.have.status(401));", "pm.expect(pm.response.json().success).to.eql(false);"] } }],
+          "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/users/profile", "host": ["{{baseUrl}}"], "path": ["api", "users", "profile"] } },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
