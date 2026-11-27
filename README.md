@@ -76,6 +76,14 @@ Barcha shaxsiy yozuvlar autentifikatsiyadan o‘tgan foydalanuvchi ID’si bilan
 
 `mediassist-backend/MediAssist-AI.postman_collection.json` faylini Postman’ga import qiling. `baseUrl` — `http://localhost:5000`. Avval Register yoki Login so‘rovini yuborib token oling, keyin himoyalangan so‘rovlarni bajaring.
 
+## Render’da deploy qilish
+
+Root papkadagi `render.yaml` Render Blueprint’ini ta’riflaydi: `mediassist-api` Node web service, `mediassist-frontend` static site va `mediassist-db` PostgreSQL bazasi. GitHub’dagi `alibektultayev-rgb/BEKENT1` repository uchun Render Dashboard’da **New > Blueprint** tanlab repository’ni ulang va `render.yaml` resurslarini deploy qiling. API startidan oldin `npm run db:init` sxemani bazaga qo‘llaydi. Render `JWT_SECRET` ni o‘zi generatsiya qiladi.
+
+Deploy tugagach frontend `https://mediassist-frontend.onrender.com`, API esa `https://mediassist-api.onrender.com` manzillarida ishlaydi. Tekshirish: `https://mediassist-api.onrender.com/health`. AI chat va hujjat tahlili uchun Render API service’ining Environment bo‘limiga `AI_API_KEY` qo‘shib, qayta deploy qiling.
+
+Render’ning bepul web service’i ma’lum vaqt ishlatilmasa uxlab qolishi va keyingi so‘rovda sekinroq javob berishi mumkin. Bepul PostgreSQL’ning saqlash muddati va limitlarini deploy paytida Render Dashboard’da tekshiring; doimiy production ma’lumotlari uchun pullik database rejasini tanlang.
+
 ## Test va build
 
 - Barcha testlar: root papkada `npm test` yoki backend papkasida `npm test`

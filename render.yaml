@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: mediassist-api
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: mediassist-backend
+    buildCommand: npm ci
+    startCommand: npm run db:init && npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mediassist-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: BCRYPT_ROUNDS
+        value: 12
+      - key: AI_MODEL
+        value: gemini-1.5-pro
+      - key: FRONTEND_URL
+        value: https://mediassist-frontend.onrender.com
+
+  - type: web
+    name: mediassist-frontend
+    runtime: static
+    rootDir: mediassist-frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://mediassist-api.onrender.com/api
+
+databases:
+  - name: mediassist-db
+    databaseName: mediassist_ai
+    plan: free
+    region: oregon
