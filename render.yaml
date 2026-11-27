@@ -24,7 +24,7 @@ services:
       - key: AI_MODEL
         value: gemini-1.5-pro
       - key: FRONTEND_URL
-        value: https://mediassist-frontend.onrender.com
+        value: https://mediassist-frontend-oanj.onrender.com
 
   - type: web
     name: mediassist-frontend
@@ -34,7 +34,7 @@ services:
     staticPublishPath: dist
     envVars:
       - key: VITE_API_URL
-        value: https://mediassist-api.onrender.com/api
+        value: https://mediassist-api-2c3x.onrender.com/api
 
 databases:
   - name: mediassist-db
