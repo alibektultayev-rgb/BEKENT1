@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  baseURL: import.meta.env.VITE_API_URL || (import.meta.env.PROD ? 'https://mediassist-api-2c3x.onrender.com/api' : 'http://localhost:5000/api'),
   timeout: 20000,
   withCredentials: true,
   headers: { 'Content-Type': 'application/json' },
